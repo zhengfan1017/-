@@ -32,7 +32,31 @@ python scripts/probe_outputs.py ./models/model.pdmodel ./models/model.pdiparams
 
 ---
 
-## 五步流程
+## 参数收集（硬门禁）
+
+生成代码前必须收齐 8 个参数。两条规则不可放宽：
+
+1. **已给的不再问**：用户消息、`infer_cfg.yml`、`label_list.txt`、仓库里已有的 `config.py` 中已经出现的参数，直接采用并跳过对应提问。
+2. **缺一项即停**：参数不齐时**禁止**生成代码，**禁止**用通用默认值填空。宁可多问一轮，也不要产出需要用户事后逐行手改的文件。
+
+收集用 `AskUserQuestion`，单次上限 4 题，分两轮执行。题干、选项，以及每个答案落到 `config.py` 的哪个字段，见 [param-intake.md](references/param-intake.md)。
+
+| 轮次 | 参数 |
+|------|------|
+| 第 1 轮 | 目标设备、运行模式（多选）、置信度阈值、输出目录 |
+| 第 2 轮 | 输入尺寸、归一化方式、类别列表、模型目录 |
+
+`MEAN` / `STD` / `CLASSES` 属于数组与列表，塞不进选项卡片，优先请用户直接粘贴 `infer_cfg.yml` 的 `Normalize` 段和 `label_list.txt` 内容；用户选择"其他"手打时，必须原样录入，不得自行补全或截断。
+
+用户明确说"别问了，用默认值"时，不要静默套默认值——把 8 项默认值列成清单让用户一次性确认，再继续。
+
+---
+
+## 六步流程
+
+### 第 0 步：收集参数
+
+按上一节执行。参数确认后写进 `config.py` 的显式常量，不要留 `os.getenv` 兜底——兜底值会让用户误以为配置已生效。
 
 ### 第 1 步：确认输入契约
 
@@ -77,6 +101,7 @@ python scripts/probe_outputs.py ./models/model.pdmodel ./models/model.pdiparams
 - [ ] `python infer.py --mode single --image xxx.jpg` 能跑通，控制台打印检测数量与类别
 - [ ] 输出图里框落在目标上，不是偏上/偏移/缩成一团
 - [ ] 换一张**多目标**图片仍不报错（这是索引越界的高发场景）
+- [ ] `config.py` 里的 8 个参数与用户答复逐项一致，没有残留的兜底默认值
 
 ---
 

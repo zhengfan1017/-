@@ -4,22 +4,21 @@
 
 ## config.py
 
+以下全部为**显式常量**，取值来自第 0 步收集的答案。不要写成 `os.getenv(...)` 兜底形式——用户会误以为环境变量能覆盖它。
+
 ```python
-import os
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-
 class Config:
-    MODEL_DIR = os.getenv("MODEL_DIR", os.path.join(BASE_DIR, "models"))
-    CONF_THRESHOLD = float(os.getenv("CONF_THRESHOLD", 0.5))
-    INPUT_SIZE = (608, 608)                      # 按 infer_cfg.yml 的 image_shape 改
-    MEAN = [0.485, 0.456, 0.406]                 # 按 infer_cfg.yml 改
-    STD = [0.229, 0.224, 0.225]
+    MODEL_DIR = "./models"                       # ← 第 0 步答案
+    CONF_THRESHOLD = 0.5                         # ← 第 0 步答案
+    INPUT_SIZE = (608, 608)                      # ← 第 0 步答案（infer_cfg.yml 的 image_shape）
+    MEAN = [0.485, 0.456, 0.406]                 # ← 第 0 步答案
+    STD = [0.229, 0.224, 0.225]                  # ← 第 0 步答案
     INPUT_NAMES = ["im_shape", "image", "scale_factor"]
-    CLASSES = []                                 # 按 label_list.txt 顺序填
-    COLORS = []                                  # 与 CLASSES 等长，BGR
+    CLASSES = ["person", "hat"]                  # ← 第 0 步答案，顺序须与 label_list.txt 一致
+    COLORS = [(0, 255, 0), (0, 0, 255)]          # 与 CLASSES 等长，BGR
 ```
+
+`COLORS` 是唯一允许自行生成的字段：按 `CLASSES` 长度循环取固定色板即可，不属于需要收集的参数。
 
 ## preprocess.py
 
